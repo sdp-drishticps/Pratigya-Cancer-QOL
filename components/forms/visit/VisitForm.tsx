@@ -7,10 +7,12 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useFormik } from "formik";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 import FormGrid from "@/components/forms/shared/FormGrid";
 
 import { visitInitialValues } from "./visitInitialValues";
@@ -32,6 +34,8 @@ export default function VisitForm({
   isEdit = false,
 }: VisitFormProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isResume = searchParams.get("resume") === "1";
 
   // =====================================
   // File States
@@ -138,7 +142,7 @@ export default function VisitForm({
       // EDIT
       // ===================================
 
-      if (isEdit) {
+      if (isEdit || (isResume && visitId)) {
         if (!visitId) {
           toast.error("Visit ID not found");
           formik.setSubmitting(false);
@@ -176,7 +180,13 @@ export default function VisitForm({
 
         toast.success("Visit updated successfully");
 
-        router.push(`/patients/${formik.values.patientId}`);
+        router.push(
+          isResume
+            ? preserveResumeStep(
+                `/forms/clinical-status?patientId=${formik.values.patientId}&visitNumber=${visitNumber}`,
+              )
+            : `/patients/${formik.values.patientId}`,
+        );
         router.refresh();
 
         return;
@@ -225,7 +235,11 @@ export default function VisitForm({
       // Redirect
       // ===================================
 
-      router.push(`/forms/clinical-status?patientId=${formik.values.patientId}`);
+      router.push(
+        preserveResumeStep(
+          `/forms/clinical-status?patientId=${formik.values.patientId}`,
+        ),
+      );
 
       router.refresh();
 
@@ -409,7 +423,14 @@ export default function VisitForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="visit"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

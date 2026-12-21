@@ -3,20 +3,9 @@ import { Schema } from "mongoose";
 // ─── Cervical Cancer ──────────────────────────────────
 
 export interface CervicalCancerFormData {
-  menarche_age: string;
   marriage_age: string;
   first_intimate_relationship_age: string;
-  family_planning_methods: string[];
-  family_planning_duration: string;
-  pregnancy_count: string;
-  miscarriage: string;
-  miscarriage_details: string;
-  stillbirth: string;
-  stillbirth_details: string;
-  visited_gynecologist: string;
-  screening_test: string;
   abdominal_cramp: string;
-  vaginal_discharge: string;
   burning_urine: string;
   bowel_control: string;
   leg_swelling: string;
@@ -30,20 +19,9 @@ export interface CervicalCancerFormData {
 
 export const CervicalCancerSchema = new Schema<CervicalCancerFormData>(
   {
-    menarche_age: { type: String, default: "" },
     marriage_age: { type: String, default: "" },
     first_intimate_relationship_age: { type: String, default: "" },
-    family_planning_methods: { type: [String], default: [] },
-    family_planning_duration: { type: String, default: "" },
-    pregnancy_count: { type: String, default: "" },
-    miscarriage: { type: String, default: "" },
-    miscarriage_details: { type: String, default: "" },
-    stillbirth: { type: String, default: "" },
-    stillbirth_details: { type: String, default: "" },
-    visited_gynecologist: { type: String, default: "" },
-    screening_test: { type: String, default: "" },
     abdominal_cramp: { type: String, default: "" },
-    vaginal_discharge: { type: String, default: "" },
     burning_urine: { type: String, default: "" },
     bowel_control: { type: String, default: "" },
     leg_swelling: { type: String, default: "" },

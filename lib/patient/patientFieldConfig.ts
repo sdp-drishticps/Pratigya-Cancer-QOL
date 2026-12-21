@@ -191,20 +191,9 @@ export const breastCancerOrder = [
 // ==============================
 
 export const cervicalCancerLabels: Record<string, string> = {
-  menarche_age: "Age at Menarche",
   marriage_age: "Age at Marriage",
   first_intimate_relationship_age: "Age at First Intimate Relationship",
-  family_planning_methods: "Family Planning Methods Used",
-  family_planning_duration: "Duration of Family Planning Use",
-  pregnancy_count: "Total Pregnancies",
-  miscarriage: "Any Miscarriages?",
-  miscarriage_details: "Miscarriage Details",
-  stillbirth: "Any Stillbirths?",
-  stillbirth_details: "Stillbirth Details",
-  visited_gynecologist: "Visited Gynecologist Before?",
-  screening_test: "Ever Had a Screening Test?",
   abdominal_cramp: "Abdominal Cramp",
-  vaginal_discharge: "Vaginal Discharge",
   burning_urine: "Burning Sensation During Urination",
   bowel_control: "Difficulty Controlling Bowel Movement",
   leg_swelling: "Swelling in Legs",
@@ -217,20 +206,9 @@ export const cervicalCancerLabels: Record<string, string> = {
 };
 
 export const cervicalCancerOrder = [
-  "menarche_age",
   "marriage_age",
   "first_intimate_relationship_age",
-  "family_planning_methods",
-  "family_planning_duration",
-  "pregnancy_count",
-  "miscarriage",
-  "miscarriage_details",
-  "stillbirth",
-  "stillbirth_details",
-  "visited_gynecologist",
-  "screening_test",
   "abdominal_cramp",
-  "vaginal_discharge",
   "burning_urine",
   "bowel_control",
   "leg_swelling",

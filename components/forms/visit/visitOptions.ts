@@ -2,6 +2,7 @@ export const phaseOfCareOptions = [
   "At diagnosis / before treatment",
   "On active treatment",
   "Treatment completed",
+  "On follow up",
   "Survivorship more than 1 year",
   "Recurrence or progression",
   "Palliative or supportive care",

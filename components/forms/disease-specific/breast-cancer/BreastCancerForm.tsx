@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import FormGrid from "@/components/forms/shared/FormGrid";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 import { breastCancerInitialValues } from "./breastCancerInitialValues";
 import { breastCancerSchema } from "./breastCancerSchema";
@@ -162,7 +164,9 @@ export default function BreastCancerForm({
         /* fall back to patient narrative */
       }
 
-      router.push(nextRoute);
+      router.push(
+        preserveResumeStep(`${nextRoute}&visitNumber=${visitNumber}`),
+      );
       router.refresh();
 
       formik.resetForm();
@@ -254,7 +258,14 @@ export default function BreastCancerForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="breast-cancer"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

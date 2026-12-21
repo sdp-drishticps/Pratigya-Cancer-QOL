@@ -163,6 +163,7 @@ export async function verifyPatientRequest(
     pathname: string;
     searchParams: URLSearchParams;
     isEdit: boolean;
+    isResume: boolean;
     showToast: boolean;
     formik: any;
     setPatientName: (v: string) => void;
@@ -177,6 +178,7 @@ export async function verifyPatientRequest(
     pathname,
     searchParams,
     isEdit,
+    isResume,
     showToast,
     formik,
     setPatientName,
@@ -258,6 +260,9 @@ export async function verifyPatientRequest(
       resolvedVisit = selectedVisit;
       setVisitNumber(String(selectedVisit.visitNumber));
       setVisitId(String(selectedVisit._id));
+    } else if (isResume && pathname.includes("/forms/visit")) {
+      setVisitNumber("");
+      setVisitId("");
     } else {
       const latestVisit = patient.clinicalVisits?.[0];
 
@@ -272,7 +277,7 @@ export async function verifyPatientRequest(
     }
 
     // Enforce Sequential Order (only on create, not edit)
-    if (resolvedVisit && !isEdit) {
+    if (resolvedVisit && !isEdit && !isResume) {
       let currentSection = searchParams.get("section");
 
       if (!currentSection) {
@@ -299,6 +304,55 @@ export async function verifyPatientRequest(
       }
     }
 
+    if (resolvedVisit && isResume) {
+      const currentSection =
+        searchParams.get("section") || detectCurrentSection(pathname);
+      let sectionData: Record<string, unknown> = {};
+
+      if (currentSection === "visit") {
+        const visitDetails = resolvedVisit.visitDetails || {};
+        const dateFields = [
+          "diagnosisDate",
+          "treatmentCompletionDate",
+          "recurrenceDate",
+        ];
+        sectionData = {
+          ...visitDetails,
+          visitDate: resolvedVisit.visitDate,
+        };
+
+        for (const field of dateFields) {
+          const value = sectionData[field];
+          if (value) {
+            const date = new Date(value as string);
+            if (!Number.isNaN(date.getTime())) {
+              sectionData[field] = date.toISOString().split("T")[0];
+            }
+          }
+        }
+
+        if (sectionData.visitDate) {
+          const date = new Date(sectionData.visitDate as string);
+          if (!Number.isNaN(date.getTime())) {
+            sectionData.visitDate = date.toISOString().split("T")[0];
+          }
+        }
+      } else if (currentSection && routeToKey[currentSection]) {
+        const sectionKey = routeToKey[currentSection];
+        sectionData = currentSection.endsWith("-cancer")
+          ? resolvedVisit.diseaseSpecific?.[sectionKey] || {}
+          : resolvedVisit[sectionKey] || {};
+      }
+
+      if (Object.keys(sectionData).length > 0) {
+        formik.setValues({
+          ...formik.values,
+          ...sectionData,
+          patientId: id,
+        });
+      }
+    }
+
     // Success
     if (showToast) {
       toast.success("Patient verified");
@@ -313,4 +367,18 @@ export async function verifyPatientRequest(
   } finally {
     setIsVerifying(false);
   }
+}
+
+export function preserveResumeStep(path: string): string {
+  if (
+    typeof window === "undefined" ||
+    new URLSearchParams(window.location.search).get("resume") !== "1"
+  ) {
+    return path;
+  }
+
+  const [pathname, query = ""] = path.split("?");
+  const params = new URLSearchParams(query);
+  params.set("resume", "1");
+  return `${pathname}?${params.toString()}`;
 }

@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import FormGrid from "@/components/forms/shared/FormGrid";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 import { womensHealthInitialValues } from "./womensHealthInitialValues";
 import { womensHealthSchema } from "./womensHealthSchema";
@@ -166,7 +168,11 @@ export default function WomensHealthForm({
 
       toast.success(response.data.message);
 
-      router.push(`/forms/patient-narrative?patientId=${formik.values.patientId}`);
+      router.push(
+        preserveResumeStep(
+          `/forms/patient-narrative?patientId=${formik.values.patientId}&visitNumber=${visitNumber}`,
+        ),
+      );
       router.refresh();
 
       formik.resetForm();
@@ -258,7 +264,14 @@ export default function WomensHealthForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="womens-health"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

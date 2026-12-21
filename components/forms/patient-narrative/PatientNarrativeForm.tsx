@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import FormGrid from "@/components/forms/shared/FormGrid";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
 
 import { patientNarrativeInitialValues } from "./patientNarrativeInitialValues";
 import { patientNarrativeSchema } from "./patientNarrativeSchema";
@@ -247,7 +248,14 @@ export default function PatientNarrativeForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="patient-narrative"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

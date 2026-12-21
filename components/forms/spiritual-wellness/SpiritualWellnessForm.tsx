@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import QuestionSlider from "@/components/ui/QuestionSlider";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 import { spiritualWellnessInitialValues } from "./spiritualWellnessInitialValues";
 import { spiritualWellnessQuestions } from "./spiritualWellnessQuestions";
@@ -133,7 +135,11 @@ export default function SpiritualWellnessForm({
 
       toast.success(response.data.message);
 
-      router.push(`/forms/financial-wellness?patientId=${formik.values.patientId}`);
+      router.push(
+        preserveResumeStep(
+          `/forms/financial-wellness?patientId=${formik.values.patientId}&visitNumber=${visitNumber}`,
+        ),
+      );
 
       router.refresh();
 
@@ -240,7 +246,14 @@ export default function SpiritualWellnessForm({
 
         {/* ================= SAVE ================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="spiritual-wellness"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

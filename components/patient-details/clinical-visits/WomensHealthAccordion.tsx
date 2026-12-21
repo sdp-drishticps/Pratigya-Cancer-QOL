@@ -34,6 +34,34 @@ export default function WomensHealthAccordion({ visit, patientId, isFemale = fal
   const whData = visit.womensHealth as Record<string, unknown> | undefined;
   const isFilled = !!(whData && Object.keys(whData).length > 0);
 
+  // Fields hidden when menopause IS attained (menstrual-cycle fields)
+  const menstrualOnlyFields = new Set([
+    "period_regularity",
+    "menses_frequency",
+    "menarche_age",
+    "heavy_bleeding",
+    "period_pain",
+  ]);
+
+  // Fields hidden when menopause is NOT attained (menopause-specific fields + postmenopausal checklist)
+  const menopauseOnlyFields = new Set([
+    "menopause_age",
+    "postmenopausal_bleeding_menstrual",
+    "pm_cbc_done",
+    "pm_hemoglobin_level",
+    "pm_blood_sugar_done",
+    "pm_lipid_profile_done",
+    "pm_dexa_done",
+    "pm_calcium_level",
+    "pm_cervical_screening",
+    "pm_cervical_results_normal",
+    "pm_tvs_done",
+    "pm_endometrial_thickness_normal",
+    "pm_mammogram_done",
+  ]);
+
+  const menopauseAttained = whData?.menopause_attained as string | undefined;
+
   const handleActionClick = () => {
     if (!isFilled) {
       const prevData = visit.financialWellness as Record<string, unknown> | undefined;
@@ -65,7 +93,18 @@ export default function WomensHealthAccordion({ visit, patientId, isFemale = fal
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {womensHealthOrder.map((fieldName) => {
           const value = whData?.[fieldName];
-          
+
+          // Hide menstrual-cycle fields when menopause is attained
+          if (menopauseAttained === "Yes" && menstrualOnlyFields.has(fieldName)) {
+            return null;
+          }
+
+          // Hide menopause-specific fields when menopause is NOT attained
+          if (menopauseAttained === "No" && menopauseOnlyFields.has(fieldName)) {
+            return null;
+          }
+
+          // Hide empty optional/conditional fields
           if (
             hiddenIfEmptyFields.includes(fieldName) &&
             (value === undefined ||

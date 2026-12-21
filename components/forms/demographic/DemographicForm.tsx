@@ -32,6 +32,22 @@ export default function DemographicForm({
   isEdit = false,
 }: DemographicFormProps) {
   const router = useRouter();
+  const [resumeContext, setResumeContext] = useState({
+    isResume: false,
+    patientId: "",
+    visitNumber: "",
+  });
+  const { isResume, patientId: resumePatientId, visitNumber: resumeVisitNumber } =
+    resumeContext;
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    setResumeContext({
+      isResume: searchParams.get("resume") === "1",
+      patientId: searchParams.get("patientId") || "",
+      visitNumber: searchParams.get("visitNumber") || "",
+    });
+  }, []);
 
   // =====================================
   // Formik
@@ -62,6 +78,22 @@ export default function DemographicForm({
           return;
         }
 
+        if (isResume) {
+          await axios.put(`/api/patients/${resumePatientId}`, values);
+
+          toast.success("Demographic Details updated successfully");
+          const visitQuery = new URLSearchParams({
+            patientId: resumePatientId,
+            resume: "1",
+          });
+          if (resumeVisitNumber) {
+            visitQuery.set("visitNumber", resumeVisitNumber);
+          }
+          router.push(`/forms/visit?${visitQuery.toString()}`);
+          router.refresh();
+          return;
+        }
+
         // =================================
         // CREATE
         // =================================
@@ -87,6 +119,45 @@ export default function DemographicForm({
   });
 
   const { setFieldValue } = formik;
+
+  useEffect(() => {
+    if (!isResume || !resumePatientId) return;
+
+    const loadDemographicDetails = async () => {
+      try {
+        const response = await axios.get(
+          `/api/patients/${encodeURIComponent(resumePatientId)}`,
+        );
+        const details = response.data.patient?.demographicDetails || {};
+        const dateOfBirth = details.dateOfBirth
+          ? new Date(details.dateOfBirth)
+          : null;
+
+        formik.setValues({
+          ...formik.values,
+          ...details,
+          dateOfBirth:
+            dateOfBirth && !Number.isNaN(dateOfBirth.getTime())
+              ? dateOfBirth.toISOString().split("T")[0]
+              : details.dateOfBirth || "",
+          cancerType: Array.isArray(details.cancerType)
+            ? details.cancerType
+            : details.cancerType
+              ? [details.cancerType]
+              : [],
+        });
+      } catch (error: any) {
+        toast.error(
+          error?.response?.data?.message ||
+            "Unable to load demographic details",
+        );
+      }
+    };
+
+    void loadDemographicDetails();
+    // Load once when this previous step is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isResume, resumePatientId]);
 
   // =====================================
   // Calculate Age from DOB
@@ -176,7 +247,9 @@ export default function DemographicForm({
 
         <FormGrid
           fields={demographicFields.map((f) =>
-            f.name === "crNo" && isEdit ? { ...f, disabled: true } : f,
+            f.name === "crNo" && (isEdit || isResume)
+              ? { ...f, disabled: true }
+              : f,
           )}
           formik={formik}
         />

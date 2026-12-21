@@ -12,34 +12,13 @@ export const buildCervicalCancerRows = (patients: ExportPatient[]) =>
       .map((v) => ({
         ...visitHeader(p, v),
 
-        "Menarche Age":
-          v.diseaseSpecific?.cervicalCancer?.menarche_age ?? "",
         "Marriage Age":
           v.diseaseSpecific?.cervicalCancer?.marriage_age ?? "",
         "First Intimate Relationship Age":
           v.diseaseSpecific?.cervicalCancer?.first_intimate_relationship_age ??
           "",
-        "Family Planning Methods": joinArray(
-          v.diseaseSpecific?.cervicalCancer?.family_planning_methods,
-        ),
-        "Family Planning Duration":
-          v.diseaseSpecific?.cervicalCancer?.family_planning_duration ?? "",
-        "Pregnancy Count":
-          v.diseaseSpecific?.cervicalCancer?.pregnancy_count ?? "",
-        Miscarriage: v.diseaseSpecific?.cervicalCancer?.miscarriage ?? "",
-        "Miscarriage Details":
-          v.diseaseSpecific?.cervicalCancer?.miscarriage_details ?? "",
-        Stillbirth: v.diseaseSpecific?.cervicalCancer?.stillbirth ?? "",
-        "Stillbirth Details":
-          v.diseaseSpecific?.cervicalCancer?.stillbirth_details ?? "",
-        "Visited Gynecologist":
-          v.diseaseSpecific?.cervicalCancer?.visited_gynecologist ?? "",
-        "Screening Test":
-          v.diseaseSpecific?.cervicalCancer?.screening_test ?? "",
         "Abdominal Cramp":
           v.diseaseSpecific?.cervicalCancer?.abdominal_cramp ?? "",
-        "Vaginal Discharge":
-          v.diseaseSpecific?.cervicalCancer?.vaginal_discharge ?? "",
         "Burning Urine":
           v.diseaseSpecific?.cervicalCancer?.burning_urine ?? "",
         "Bowel Control":

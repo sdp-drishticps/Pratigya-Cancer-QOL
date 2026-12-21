@@ -19,6 +19,8 @@ import FormGrid from "@/components/forms/shared/FormGrid";
 import { clinicalStatusFields } from "./clinicalStatusFields";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 interface ClinicalStatusFormProps {
   initialValues?: typeof clinicalStatusInitialValues;
@@ -200,7 +202,11 @@ export default function ClinicalStatusForm({
         toast.success(response.data.message);
       }
 
-      router.push(`/forms/bodily-wellness?patientId=${formik.values.patientId}`);
+      router.push(
+        preserveResumeStep(
+          `/forms/bodily-wellness?patientId=${formik.values.patientId}&visitNumber=${visitNumber}`,
+        ),
+      );
       router.refresh();
 
       // ===================================
@@ -341,7 +347,14 @@ export default function ClinicalStatusForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="clinical-status"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

@@ -32,7 +32,7 @@ export const clinicalStatusFields: FormFieldConfig[] = [
     type: "number",
     min: 10,
     max: 200,
-    step: "0.1",
+    step: "0.01",
     placeholder: "Enter Weight",
   },
 
@@ -42,7 +42,7 @@ export const clinicalStatusFields: FormFieldConfig[] = [
     type: "number",
     min: 80,
     max: 220,
-    step: "0.1",
+    step: "0.01",
     placeholder: "Enter Height",
   },
 
@@ -59,7 +59,7 @@ export const clinicalStatusFields: FormFieldConfig[] = [
     type: "number",
     min: 2,
     max: 20,
-    step: "0.1",
+    step: "0.01",
     placeholder: "Enter Haemoglobin",
   },
 
@@ -76,7 +76,7 @@ export const clinicalStatusFields: FormFieldConfig[] = [
     type: "number",
     min: 0,
     max: 20,
-    step: "0.1",
+    step: "0.01",
     placeholder: "Enter Creatinine",
   },
 

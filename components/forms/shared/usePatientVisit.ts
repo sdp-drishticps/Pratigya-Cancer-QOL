@@ -29,6 +29,7 @@ export function usePatientVisit({
 
   const patientIdFromUrl = searchParams.get("patientId");
   const visitNumberFromUrl = searchParams.get("visitNumber");
+  const isResume = searchParams.get("resume") === "1";
 
   // =====================================
   // State
@@ -60,6 +61,7 @@ export function usePatientVisit({
       pathname,
       searchParams: searchParams as unknown as URLSearchParams,
       isEdit,
+      isResume,
       showToast,
       formik,
       setPatientName,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FiSearch, FiPlus, FiDownload } from "react-icons/fi";
+import { FiSearch, FiPlus, FiDownload, FiTrash2 } from "react-icons/fi";
 import { AiOutlineFileExcel } from "react-icons/ai";
 
 import { FaUser } from "react-icons/fa";
@@ -19,6 +19,8 @@ interface DashboardToolbarProps {
   exportLoading?: boolean;
   onDownloadFiles: () => void;
   downloadFilesLoading?: boolean;
+  onDelete: () => void;
+  deleteLoading?: boolean;
 }
 
 export default function DashboardToolbar({
@@ -31,6 +33,8 @@ export default function DashboardToolbar({
   exportLoading = false,
   onDownloadFiles,
   downloadFilesLoading = false,
+  onDelete,
+  deleteLoading = false,
 }: DashboardToolbarProps) {
   return (
     <div className="mb-6 border-b border-gray-200 px-4 py-4 sm:px-6 lg:mb-8 lg:mt-5 lg:px-7">
@@ -101,6 +105,19 @@ export default function DashboardToolbar({
                 ? "Downloading..."
                 : `Files (${selectedCount})`}
             </Button>
+
+            {/* Delete */}
+            {/* <Button
+              variant="outline"
+              disabled={selectedCount === 0 || deleteLoading}
+              onClick={onDelete}
+              className="h-10 flex-1 gap-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white sm:flex-none"
+            >
+              <FiTrash2 size={15} />
+              {deleteLoading
+                ? "Deleting..."
+                : `Delete (${selectedCount})`}
+            </Button> */}
 
             {/* Add */}
             <Button

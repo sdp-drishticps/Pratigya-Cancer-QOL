@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import QuestionSlider from "@/components/ui/QuestionSlider";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 import { financialWellnessInitialValues } from "./financialWellnessInitialValues";
 import { financialWellnessQuestions } from "./financialWellnessQuestions";
@@ -162,7 +164,9 @@ export default function FinancialWellnessForm({
         // If lookup fails, fall back gracefully
       }
 
-      router.push(nextRoute);
+      router.push(
+        preserveResumeStep(`${nextRoute}&visitNumber=${visitNumber}`),
+      );
 
       router.refresh();
 
@@ -275,7 +279,14 @@ export default function FinancialWellnessForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="financial-wellness"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

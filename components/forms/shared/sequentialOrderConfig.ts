@@ -92,6 +92,8 @@ export const sectionSequence = [
 
 export function detectCurrentSection(pathname: string): string | null {
   const pathToSection: Record<string, string> = {
+    "/forms/demographic-details": "demographic-details",
+    "/forms/visit": "visit",
     "/forms/clinical-status": "clinical-status",
     "/forms/bodily-wellness": "bodily-wellness",
     "/forms/performance-wellness": "performance-wellness",

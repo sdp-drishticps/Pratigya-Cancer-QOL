@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import QuestionSlider from "@/components/ui/QuestionSlider";
 import PatientVisitHeader from "@/components/forms/shared/PatientVisitHeader";
 import { usePatientVisit } from "@/components/forms/shared/usePatientVisit";
+import PreviousStepButton from "@/components/forms/shared/PreviousStepButton";
+import { preserveResumeStep } from "@/components/forms/shared/patientVisitHelpers";
 
 import { socioCulturalWellnessInitialValues } from "./socioCulturalWellnessInitialValues";
 import { socioCulturalWellnessQuestions } from "./socioCulturalWellnessQuestions";
@@ -133,7 +135,11 @@ export default function SocioCulturalWellnessForm({
 
       toast.success(response.data.message);
 
-      router.push(`/forms/spiritual-wellness?patientId=${formik.values.patientId}`);
+      router.push(
+        preserveResumeStep(
+          `/forms/spiritual-wellness?patientId=${formik.values.patientId}&visitNumber=${visitNumber}`,
+        ),
+      );
 
       router.refresh();
 
@@ -246,7 +252,14 @@ export default function SocioCulturalWellnessForm({
             SAVE BUTTON
         ================================= */}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-between pt-2">
+          <PreviousStepButton
+            section="socio-cultural-wellness"
+            patientId={formik.values.patientId}
+            visitNumber={visitNumber}
+            disabled={formik.isSubmitting}
+            isEdit={isEdit}
+          />
           <Button
             type="submit"
             disabled={formik.isSubmitting}

@@ -10,6 +10,16 @@ import EmptyState from "@/components/dashboard/EmptyState";
 import PatientTable from "@/components/dashboard/PatientTable";
 import Pagination from "@/components/dashboard/Pagination";
 import { exportPatientsToExcel } from "@/lib/patient/exportPatientsToExcel";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+
 interface Patient {
   _id: string;
   patientId: string;
@@ -31,6 +41,10 @@ export default function DashboardPage() {
   const [exportLoading, setExportLoading] = useState(false);
 
   const [downloadFilesLoading, setDownloadFilesLoading] = useState(false);
+
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const [search, setSearch] = useState("");
 
@@ -116,6 +130,35 @@ export default function DashboardPage() {
     }
   };
 
+  // =====================================
+  // Delete selected patients
+  // =====================================
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedPatients.length) return;
+
+    try {
+      setDeleteLoading(true);
+
+      const { data } = await axios.delete("/api/patients/delete", {
+        data: { ids: selectedPatients },
+      });
+
+      toast.success(data.message);
+
+      setSelectedPatients([]);
+      setShowDeleteDialog(false);
+
+      // Refresh list
+      await fetchPatients();
+    } catch (error: unknown) {
+      console.error("Delete failed", error);
+      toast.error("Failed to delete patients. Please try again.");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   const totalPages = Math.ceil(filteredPatients.length / itemsPerPage);
 
   const paginatedPatients = filteredPatients.slice(
@@ -167,6 +210,8 @@ export default function DashboardPage() {
         exportLoading={exportLoading}
         onDownloadFiles={handleDownloadFiles}
         downloadFilesLoading={downloadFilesLoading}
+        onDelete={() => setShowDeleteDialog(true)}
+        deleteLoading={deleteLoading}
       />
 
       {filteredPatients.length === 0 ? (
@@ -198,6 +243,44 @@ export default function DashboardPage() {
           />
         </>
       )}
+
+      {/* ── Delete Confirmation Dialog ─────────────────────── */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-red-600">Delete Patients</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to permanently delete{" "}
+              <span className="font-semibold text-slate-800">
+                {selectedPatients.length} patient
+                {selectedPatients.length !== 1 ? "s" : ""}
+              </span>
+              ? This will also remove all their visits and form data.{" "}
+              <span className="font-semibold text-red-600">
+                This action cannot be undone.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteDialog(false)}
+              disabled={deleteLoading}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteLoading}
+              className="gap-2"
+            >
+              {deleteLoading ? "Deleting..." : "Yes, Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
